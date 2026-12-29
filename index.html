@@ -1860,17 +1860,18 @@ function generarPDF(){
   // Banda principal: 3 numeros
   var subInv='';
   if(fx.tc>0) subInv='≈ ARS '+fmt(R.costo*fx.tc);
-  if(R.c>0) subInv+=(subInv?' · ':'')+'incluye comisión y gastos';
-  var hero=function(lbl,val,sub,borde){return '<td style="width:33.3%;padding:16px 18px;vertical-align:top;'+(borde?'border-left:1px solid rgba(255,255,255,.25);':'')+'"><div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#bcd3f5">'+lbl+'</div><div style="font-size:24px;font-weight:800;color:#fff;letter-spacing:-.5px;margin:2px 0">'+val+'</div><div style="font-size:8.5px;color:#dbe7fb">'+(sub||'&nbsp;')+'</div></td>';};
-  p1+='<table style="width:100%;background:#0043aa;border-collapse:collapse;margin-bottom:6px"><tr>';
+  if(R.c>0) subInv+=(subInv?'<br>':'')+'incluye comisión y gastos';
+  var hero=function(lbl,val,sub,borde,fondo){return '<td style="width:25%;padding:15px 14px;vertical-align:top;'+(fondo?'background:'+fondo+';':'')+(borde?'border-left:1px solid rgba(255,255,255,.25);':'')+'"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#dbe7fb">'+lbl+'</div><div style="font-size:23px;font-weight:800;color:#fff;letter-spacing:-.5px;margin:3px 0">'+val+'</div><div style="font-size:9.5px;color:#eaf1fc;line-height:1.3">'+(sub||'&nbsp;')+'</div></td>';};
+  p1+='<table style="width:100%;background:#0043aa;border-collapse:collapse;table-layout:fixed;margin-bottom:6px"><tr>';
   p1+=hero('Inversión','USD '+fmt(R.costo),subInv,false);
-  p1+=hero('TIR',(tirMostrar!=null?tirMostrar.toFixed(2).replace('.',','):'--')+'%','Rendimiento anual estimado en dólares',true);
-  p1+=hero('Total a cobrar','USD '+fmt(totalCobrar),'Ganancia estimada: USD '+fmt(gananciaPdf)+(anios.length?' · hasta '+anios[anios.length-1]:''),true);
+  p1+=hero('TIR',(tirMostrar!=null?tirMostrar.toFixed(2).replace('.',','):'--')+'%','Rendimiento anual<br>estimado en dólares',true);
+  p1+=hero('Total a cobrar','USD '+fmt(totalCobrar),'Renta más capital'+(anios.length?',<br>hasta '+anios[anios.length-1]:''),true);
+  p1+=hero('Ganancia estimada','USD '+fmt(gananciaPdf),'Lo que se cobra por<br>encima de lo invertido',true,'#0b7285');
   p1+='</tr></table>';
   // Tipo de cambio (una linea)
   if(fxTxt){
     var saldoTxt=(R.saldo!=null&&R.saldo>0&&fx.pesos>0)?' Saldo sin invertir: USD '+fmt(R.saldo)+'.':'';
-    p1+='<div style="background:#fffbea;border-left:3px solid #b4bd00;padding:6px 12px;font-size:8.5px;color:#475569;margin-bottom:16px"><b style="color:#1e293b">'+fxTxt.titulo+'.</b>'+saldoTxt+' El tipo de cambio final es el de la operación.</div>';
+    p1+='<div style="background:#fffbea;border-left:3px solid #b4bd00;padding:7px 12px;font-size:9.5px;color:#475569;margin-bottom:16px"><b style="color:#1e293b">'+fxTxt.titulo+'.</b>'+saldoTxt+' El tipo de cambio final es el de la operación.</div>';
   } else { p1+='<div style="height:10px"></div>'; }
 
   // En que se invierte: torta con cada activo señalado por una flecha
@@ -1881,7 +1882,7 @@ function generarPDF(){
   var ladoI=geo.filter(function(g){return !g.der;}).sort(function(a,b){return Math.sin(a.mid)-Math.sin(b.mid);});
   var usarFlechas=items.length>=2&&items.length<=8&&ladoD.length<=5&&ladoI.length<=5;
   if(usarFlechas){
-    var Wc=752,slotH=74,Rc=92,rc=56,cxc=Wc/2;
+    var Wc=752,slotH=92,Rc=100,rc=62,cxc=Wc/2;
     var Hc=Math.max(2*Rc+30,Math.max(ladoD.length,ladoI.length)*slotH+6),cyc=Hc/2;
     var svg='',lbl='';
     geo.forEach(function(g){
@@ -1902,13 +1903,13 @@ function generarPDF(){
         svg+='<polygon points="'+px+','+py+' '+(px-dx*7-dy*3.5)+','+(py-dy*7+dx*3.5)+' '+(px-dx*7+dy*3.5)+','+(py-dy*7-dx*3.5)+'" fill="'+col+'"/>';
         var it=g.it,desc=DESC[it.emisor]||'';
         var venc=(it.vencimiento&&it.vencimiento.length>=4&&it.vencimiento!=='—')?' · vence '+it.vencimiento.slice(0,4):'';
-        var pill=it.calificacion?' <span style="display:inline-block;padding:0 5px;border:1px solid #61b0bc;border-radius:7px;font-size:7px;font-weight:700;color:#0e7490;vertical-align:middle">'+it.calificacion+'</span>':'';
+        var pill=it.calificacion?' <span style="display:inline-block;padding:0 5px;border:1px solid #61b0bc;border-radius:8px;font-size:8.5px;font-weight:700;color:#0e7490;vertical-align:middle">'+it.calificacion+'</span>':'';
         var caja=sg>0?'left:'+(bx+7)+'px;width:'+(Wc-bx-7)+'px;text-align:left':'left:0;width:'+(bx-7)+'px;text-align:right';
-        lbl+='<div style="position:absolute;top:'+(ly-(LOGO_CACHE[it.emisor]?38:31))+'px;'+caja+';line-height:1.3">';
-        lbl+='<div style="font-size:10.5px;font-weight:800;color:#1e293b">'+logoHtml(it.emisor,22,68,'margin-right:6px')+it.emisor+pill+'</div>';
-        lbl+='<div style="font-size:9px;color:#475569"><b style="font-size:11px;color:'+col+'">'+(it.importe/total*100).toFixed(0)+'%</b> · USD '+fmt(it.importe)+' · TIR <b style="color:#1e293b">'+(it.tir!=null?it.tir.toFixed(2).replace('.',',')+'%':'--')+'</b></div>';
-        lbl+='<div style="font-size:7.5px;color:#94a3b8">'+it.ticker+venc+'</div>';
-        lbl+='<div style="font-size:7.5px;color:#64748b;max-height:20px;overflow:hidden">'+desc+'</div></div>';
+        lbl+='<div style="position:absolute;top:'+(ly-(LOGO_CACHE[it.emisor]?46:40))+'px;'+caja+';line-height:1.3">';
+        lbl+='<div style="font-size:12px;font-weight:800;color:#1e293b">'+logoHtml(it.emisor,24,74,'margin-right:6px')+it.emisor+pill+'</div>';
+        lbl+='<div style="font-size:10.5px;color:#475569"><b style="font-size:13px;color:'+col+'">'+(it.importe/total*100).toFixed(0)+'%</b> · USD '+fmt(it.importe)+' · TIR <b style="color:#1e293b">'+(it.tir!=null?it.tir.toFixed(2).replace('.',',')+'%':'--')+'</b></div>';
+        lbl+='<div style="font-size:8.5px;color:#94a3b8">'+it.ticker+venc+'</div>';
+        lbl+='<div style="font-size:9px;color:#64748b;max-height:36px;overflow:hidden">'+desc+'</div></div>';
       });
     };
     lado(ladoD,1);lado(ladoI,-1);
@@ -1926,31 +1927,39 @@ function generarPDF(){
     p1+='</table></td></tr></table>';
     p1+='<div style="height:14px"></div>';
   }
-  // Como se cobra: barras por año
-  p1+='<div style="font-size:12px;font-weight:800;color:#0043aa;margin-bottom:2px">Cómo se cobra</div>';
-  var frase=[];
-  if(rentaAnual>0) frase.push('Renta estimada de <b>USD '+fmt(rentaAnual)+' por año</b> mientras no se devuelve capital');
-  if(aniosAmort.length) frase.push('devolución del capital '+(aniosAmort.length>1?'entre <b>'+aniosAmort[0]+'</b> y <b>'+aniosAmort[aniosAmort.length-1]+'</b>':'en <b>'+aniosAmort[0]+'</b>'));
-  if(frase.length) p1+='<div style="font-size:9px;color:#475569;margin-bottom:8px">'+frase.join('; ')+'.</div>';
+  // Glosario en una linea
+  var hayCalif=items.some(function(it){return !!it.calificacion;});
+  p1+='<div style="font-size:9px;color:#64748b;text-align:center;margin:-4px 0 18px"><b style="color:#475569">TIR:</b> rendimiento anual estimado de cada activo.'+(hayCalif?' &nbsp; <b style="color:#475569">AAA, AA, A, B:</b> calificación de riesgo del emisor; AAA es la más alta.':'')+'</div>';
+
+  // Como se cobra: frase simple + barras por año
+  p1+='<div style="font-size:12px;font-weight:800;color:#0043aa;margin-bottom:6px">Cómo se cobra</div>';
+  var capTxt=aniosAmort.length?(aniosAmort.length>1?'entre <b>'+aniosAmort[0]+'</b> y <b>'+aniosAmort[aniosAmort.length-1]+'</b>':'en <b>'+aniosAmort[0]+'</b>'):'';
+  var frase='';
+  if(rentaAnual>0&&capTxt) frase='Cobrás unos <b>USD '+fmt(rentaAnual)+' por año</b> de renta hasta que empieza la devolución del capital, '+capTxt;
+  else if(rentaAnual>0) frase='Cobrás unos <b>USD '+fmt(rentaAnual)+' por año</b> de renta';
+  else if(capTxt) frase='Recuperás el capital '+capTxt;
+  if(frase) p1+='<div style="font-size:12px;color:#1e293b;background:#eef4fb;border-left:3px solid #0043aa;padding:9px 13px;margin-bottom:12px">'+frase+'.</div>';
   if(anios.length){
-    var H=96;
+    var H=130;
     p1+='<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:2px"><tr>';
     anios.forEach(function(y){
       var d=porAnio[y];var t=d.cup+d.amort;
       var hc=maxAnio>0?Math.max(d.cup>0?2:0,Math.round(d.cup/maxAnio*H)):0;
       var ha=maxAnio>0?Math.max(d.amort>0?2:0,Math.round(d.amort/maxAnio*H)):0;
-      p1+='<td style="vertical-align:bottom;text-align:center;padding:0 5px;height:'+(H+18)+'px"><div style="font-size:8px;font-weight:700;color:#1e293b;margin-bottom:2px">'+fmt(t)+'</div><div style="height:'+ha+'px;background:#0043aa"></div><div style="height:'+hc+'px;background:#61b0bc"></div></td>';
+      p1+='<td style="vertical-align:bottom;text-align:center;padding:0 5px;height:'+(H+18)+'px"><div style="font-size:9.5px;font-weight:700;color:#1e293b;margin-bottom:2px">'+fmt(t)+'</div><div style="height:'+ha+'px;background:#0043aa"></div><div style="height:'+hc+'px;background:#61b0bc"></div></td>';
     });
     p1+='</tr><tr>';
-    anios.forEach(function(y){p1+='<td style="text-align:center;font-size:8px;color:#64748b;padding-top:3px;border-top:1px solid #cbd5e1">'+y+'</td>';});
+    anios.forEach(function(y){p1+='<td style="text-align:center;font-size:9px;color:#64748b;padding-top:4px;border-top:1px solid #cbd5e1">'+y+'</td>';});
     p1+='</tr></table>';
-    p1+='<div style="font-size:7.5px;color:#64748b;margin-bottom:16px"><span style="display:inline-block;width:8px;height:8px;background:#61b0bc;vertical-align:middle;margin-right:3px"></span>Renta (cupones) &nbsp;&nbsp;<span style="display:inline-block;width:8px;height:8px;background:#0043aa;vertical-align:middle;margin-right:3px"></span>Devolución de capital &nbsp;&nbsp;· Montos en USD por año</div>';
+    p1+='<div style="font-size:9px;color:#64748b;margin-bottom:16px"><span style="display:inline-block;width:8px;height:8px;background:#61b0bc;vertical-align:middle;margin-right:3px"></span>Renta &nbsp;&nbsp;<span style="display:inline-block;width:8px;height:8px;background:#0043aa;vertical-align:middle;margin-right:3px"></span>Devolución de capital &nbsp;&nbsp;· Montos en USD por año</div>';
   }
 
-  p1+='<div style="font-size:8.5px;color:#475569;margin-top:-8px">El detalle mes a mes (cupones, amortizaciones y total) está en la página siguiente.</div>';
+  p1+='<div style="font-size:9.5px;color:#475569;margin-top:-8px">El detalle mes a mes está en la página siguiente.</div>';
+  // 4) Que tener en cuenta
+  p1+='<div style="margin-top:16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px 14px"><div style="font-size:11.5px;font-weight:800;color:#0043aa;margin-bottom:4px">Qué tener en cuenta</div><div style="font-size:9.5px;color:#475569;line-height:1.6">• Los cobros dependen de que cada emisor cumpla con sus pagos; si alguno no paga, se cobra menos o más tarde.<br>• Si necesitás vender antes del vencimiento, el precio puede ser mayor o menor al de compra.<br>• Los montos son estimados, en dólares, antes de comisiones e impuestos.</div></div>';
   if(R.notaFlujo) p1+='<div style="margin-top:6px;font-size:7.5px;color:#a15c00">'+R.notaFlujo+'</div>';
   // Pie
-  p1+='<div style="margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:6.5px;color:#94a3b8;line-height:1.5">'+textoDisclaimer()+(fxTxt?' Si la compra se realiza directamente en pesos, el tipo de cambio efectivo surge del precio en pesos de cada instrumento.':'')+'</div>';
+  p1+='<div style="margin-top:14px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:7.5px;color:#94a3b8;line-height:1.5">'+textoDisclaimer()+(fxTxt?' Si la compra se realiza directamente en pesos, el tipo de cambio efectivo surge del precio en pesos de cada instrumento.':'')+'</div>';
   p1+='</div>';
 
   // Tabla tecnica de composicion (va al anexo)
@@ -1979,9 +1988,10 @@ function generarPDF(){
   });
   var yrs=Object.keys(md).sort();
 
-  function mkTable(title,color,dataKey,fuerte){
+  function mkTable(title,color,dataKey,fuerte,sub){
     var th='padding:4px 3px;text-align:right;font-size:7px;font-weight:700;text-transform:uppercase;color:#64748b;border-bottom:1.5px solid '+color;
-    var t='<div style="font-size:11px;font-weight:800;color:'+color+';margin:16px 0 4px">'+title+'</div>';
+    var t='<div style="font-size:11px;font-weight:800;color:'+color+';margin:16px 0 '+(sub?'1':'4')+'px">'+title+'</div>';
+    if(sub) t+='<div style="font-size:8.5px;color:#64748b;margin-bottom:4px">'+sub+'</div>';
     t+='<table style="width:100%;border-collapse:collapse;font-size:8.5px">';
     t+='<tr><th style="'+th+';text-align:left">Año</th>';
     meses.forEach(function(m){t+='<th style="'+th+'">'+m+'</th>';});
@@ -2002,16 +2012,16 @@ function generarPDF(){
     return t;
   }
   var cabecera=function(titulo){return '<table style="width:100%;margin-bottom:6px;border-bottom:2px solid #0043aa;padding-bottom:6px"><tr><td style="width:56px"><img src="'+logo+'" style="height:26px"></td><td style="padding-left:8px;font-size:14px;font-weight:800;color:#0043aa">'+titulo+'</td><td style="text-align:right;font-size:8.5px;color:#64748b">'+cliente+' · '+today+'</td></tr></table>';};
-  var pie='<div style="margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:6.5px;color:#94a3b8;line-height:1.5">'+textoDisclaimer()+'</div>';
+  var pie='<div style="margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:7.5px;color:#94a3b8;line-height:1.5">'+textoDisclaimer()+'</div>';
 
   // === PAGINA 2: flujo proyectado (cupones, amortizaciones y total) ===
   var p2='<div style="font-family:Helvetica,Arial,sans-serif;color:#1e293b;font-size:11px;line-height:1.4;padding:4px">';
   p2+=cabecera('Flujo proyectado a cobrar');
   p2+='<div style="font-size:8.5px;color:#475569">Cobros estimados por mes, en USD, desde hoy hasta el último pago.</div>';
   if(yrs.length>0){
-    p2+=mkTable('Flujo de cupones','#3d97a5','cup',false);
-    p2+=mkTable('Flujo de amortizaciones','#0043aa','amort',false);
-    p2+=mkTable('Flujo total a cobrar (cupones + amortizaciones)','#6d8400','total',true);
+    p2+=mkTable('Flujo de cupones','#3d97a5','cup',false,'La renta periódica que paga cada instrumento.');
+    p2+=mkTable('Flujo de amortizaciones','#0043aa','amort',false,'La devolución del capital invertido.');
+    p2+=mkTable('Flujo total a cobrar (cupones + amortizaciones)','#6d8400','total',true,'La suma de los dos anteriores: todo lo que se cobra cada mes.');
   } else {
     p2+='<div style="margin-top:14px;font-size:9px;color:#64748b">Los instrumentos seleccionados no tienen flujo de fondos cargado.</div>';
   }
@@ -2108,10 +2118,10 @@ function getFx(){
 }
 function fxLeyenda(fx){
   if(!fx||!fx.tc) return null;
-  var lbl='TC '+(fx.tipo==='Otro'?'':(fx.tipo==='Oficial'?'oficial':fx.tipo)+' ')+'$'+fmt2(fx.tc);
+  var lbl='un tipo de cambio '+(fx.tipo==='Otro'?'':(fx.tipo==='Oficial'?'oficial ':fx.tipo+' '))+'de $'+fmt2(fx.tc);
   var titulo=fx.pesos>0
-    ?'ARS '+fmt(fx.pesos)+' convertidos a USD '+fmt2(fx.pesos/fx.tc)+' al '+lbl
-    :'Valores en USD convertidos al '+lbl+' por dólar';
+    ?'ARS '+fmt(fx.pesos)+' convertidos a USD '+fmt2(fx.pesos/fx.tc)+' a '+lbl
+    :'Valores en USD convertidos a '+lbl+' por dólar';
   if(fx.fecha) titulo+=' (cotización del '+fx.fecha+')';
   var nota='Valor referencial: el tipo de cambio final es el de la operación. Si la compra se realiza directamente en pesos, el tipo de cambio efectivo surge del precio en pesos de cada instrumento. Los cobros futuros se muestran en USD.';
   return {titulo:titulo,nota:nota};
