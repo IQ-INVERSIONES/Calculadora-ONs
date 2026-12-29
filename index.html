@@ -1789,7 +1789,9 @@ function generarPDF(){
   var fPrecios=fechaPreciosTxt();
   var totalCobrar=0;
   items.forEach(function(it){var cf=CF_DATA[it.ticker];if(!cf) return;cf.forEach(function(p){if(p.d>=hoyPdf) totalCobrar+=it.nominal*(p.i+p.a);});});
-  var gananciaPdf=totalCobrar-R.costoConFlujo;
+  // En la propuesta, inversion y ganancia van sin comision
+  var gananciaPdf=totalCobrar-R.costoConFlujo/(1+R.c);
+  var saldoPdf=numVal('inp-inversion')>0?numVal('inp-inversion')-totalImporte:0;
   var fxTxt=fxLeyenda(fx);
   var conAnexo=!!(document.getElementById('chk-anexo')&&document.getElementById('chk-anexo').checked);
   var cliente=document.getElementById('inp-cliente').value||'—';
@@ -1859,18 +1861,17 @@ function generarPDF(){
   p1+='<table style="width:100%;margin-bottom:14px"><tr><td style="width:80px"><img src="'+logo+'" style="height:40px"></td><td style="padding-left:10px"><div style="font-size:19px;font-weight:800;color:#0043aa;letter-spacing:-.3px">Propuesta de inversión</div><div style="font-size:9.5px;color:#64748b">Cartera de renta fija en dólares · IQ Soluciones Financieras</div></td><td style="text-align:right;font-size:9px;color:#64748b;line-height:1.6"><div>Preparada para <b style="color:#1e293b;font-size:11px">'+cliente+'</b></div><div>Asesor: <b style="color:#1e293b">'+asesor+'</b> · '+today+'</div></td></tr></table>';
   // Banda principal: 3 numeros
   var subInv='';
-  if(fx.tc>0) subInv='≈ ARS '+fmt(R.costo*fx.tc);
-  if(R.c>0) subInv+=(subInv?'<br>':'')+'incluye comisión y gastos';
+  if(fx.tc>0) subInv='≈ ARS '+fmt(totalImporte*fx.tc);
   var hero=function(lbl,val,sub,borde,fondo){return '<td style="width:25%;padding:15px 14px;vertical-align:top;'+(fondo?'background:'+fondo+';':'')+(borde?'border-left:1px solid rgba(255,255,255,.25);':'')+'"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#dbe7fb">'+lbl+'</div><div style="font-size:23px;font-weight:800;color:#fff;letter-spacing:-.5px;margin:3px 0">'+val+'</div><div style="font-size:9.5px;color:#eaf1fc;line-height:1.3">'+(sub||'&nbsp;')+'</div></td>';};
   p1+='<table style="width:100%;background:#0043aa;border-collapse:collapse;table-layout:fixed;margin-bottom:6px"><tr>';
-  p1+=hero('Inversión','USD '+fmt(R.costo),subInv,false);
+  p1+=hero('Inversión','USD '+fmt(totalImporte),subInv,false);
   p1+=hero('TIR',(tirMostrar!=null?tirMostrar.toFixed(2).replace('.',','):'--')+'%','Rendimiento anual<br>estimado en dólares',true);
   p1+=hero('Total a cobrar','USD '+fmt(totalCobrar),'Renta más capital'+(anios.length?',<br>hasta '+anios[anios.length-1]:''),true);
   p1+=hero('Ganancia estimada','USD '+fmt(gananciaPdf),'Lo que se cobra por<br>encima de lo invertido',true,'#0b7285');
   p1+='</tr></table>';
   // Tipo de cambio (una linea)
   if(fxTxt){
-    var saldoTxt=(R.saldo!=null&&R.saldo>0&&fx.pesos>0)?' Saldo sin invertir: USD '+fmt(R.saldo)+'.':'';
+    var saldoTxt=(saldoPdf>=1&&fx.pesos>0)?' Saldo sin invertir: USD '+fmt(saldoPdf)+'.':'';
     p1+='<div style="background:#fffbea;border-left:3px solid #b4bd00;padding:7px 12px;font-size:9.5px;color:#475569;margin-bottom:16px"><b style="color:#1e293b">'+fxTxt.titulo+'.</b>'+saldoTxt+' El tipo de cambio final es el de la operación.</div>';
   } else { p1+='<div style="height:10px"></div>'; }
 
