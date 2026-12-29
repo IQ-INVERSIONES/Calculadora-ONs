@@ -1483,7 +1483,7 @@ function renderProposal(){
   const fx=getFx();
   document.getElementById('row-com').style.display=R.c>0?'':'none';
   document.getElementById('row-tirn').style.display=R.c>0?'':'none';
-  document.getElementById('s-tir-l').textContent=R.c>0?'TIR ponderada (bruta)':'TIR ponderada';
+  document.getElementById('s-tir-l').textContent='TIR ponderada';
   document.getElementById('s-com').textContent='USD '+fmt(R.comUSD);
   document.getElementById('s-tirn').textContent=(R.tirNeta!=null?R.tirNeta.toFixed(2):'--')+'%';
   document.getElementById('row-saldo').style.display=R.saldo!=null?'':'none';
@@ -1852,7 +1852,7 @@ function generarPDF(){
   var anioSig=''+(new Date().getFullYear()+1);
   var rentaAnual=porAnio[anioSig]?porAnio[anioSig].cup:0;
   var aniosAmort=anios.filter(function(y){return porAnio[y].amort>0;});
-  var tirMostrar=R.c>0?R.tirNeta:(tirTotal>0?tirPond/tirTotal:null);
+  var tirMostrar=tirTotal>0?tirPond/tirTotal:null;
 
   var p1='<div style="font-family:Helvetica,Arial,sans-serif;color:#1e293b;font-size:11px;line-height:1.4;padding:4px">';
   // Encabezado
@@ -1864,7 +1864,7 @@ function generarPDF(){
   var hero=function(lbl,val,sub,borde){return '<td style="width:33.3%;padding:16px 18px;vertical-align:top;'+(borde?'border-left:1px solid rgba(255,255,255,.25);':'')+'"><div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#bcd3f5">'+lbl+'</div><div style="font-size:24px;font-weight:800;color:#fff;letter-spacing:-.5px;margin:2px 0">'+val+'</div><div style="font-size:8.5px;color:#dbe7fb">'+(sub||'&nbsp;')+'</div></td>';};
   p1+='<table style="width:100%;background:#0043aa;border-collapse:collapse;margin-bottom:6px"><tr>';
   p1+=hero('Inversión','USD '+fmt(R.costo),subInv,false);
-  p1+=hero('Rendimiento anual estimado',(tirMostrar!=null?tirMostrar.toFixed(2).replace('.',','):'--')+'%',R.c>0?'TIR neta de comisión':'TIR en dólares',true);
+  p1+=hero('TIR',(tirMostrar!=null?tirMostrar.toFixed(2).replace('.',','):'--')+'%','Rendimiento anual estimado en dólares',true);
   p1+=hero('Total a cobrar','USD '+fmt(totalCobrar),'Ganancia estimada: USD '+fmt(gananciaPdf)+(anios.length?' · hasta '+anios[anios.length-1]:''),true);
   p1+='</tr></table>';
   // Tipo de cambio (una linea)
@@ -2130,7 +2130,7 @@ function onFxChange(){
 }
 function textoDisclaimer(){
   var f=fechaPreciosTxt();
-  return 'Precios dirty (incluyen intereses corridos)'+(f?' al cierre del '+f:'')+'. Valores estimados en USD. La TIR es bruta, antes de comisiones e impuestos, salvo donde se indica TIR neta de comisión. Los flujos futuros dependen del cumplimiento de cada emisor y no están garantizados; rendimientos pasados no aseguran rendimientos futuros. Este documento no constituye oferta ni recomendación de inversión.';
+  return 'Precios dirty (incluyen intereses corridos)'+(f?' al cierre del '+f:'')+'. Valores estimados en USD. La TIR se calcula antes de comisiones e impuestos. Los flujos futuros dependen del cumplimiento de cada emisor y no están garantizados; rendimientos pasados no aseguran rendimientos futuros. Este documento no constituye oferta ni recomendación de inversión.';
 }
 function actualizarLeyendas(){
   var fx=getFx();
